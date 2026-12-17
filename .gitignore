@@ -1,0 +1,17 @@
+target/
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+.env
+*.log
+
+# Certificados usados nos testes locais
+/certificado/
+
+# Backups do Jenkins
+jenkins_home_backup.tar.gz
+*.tar.gz

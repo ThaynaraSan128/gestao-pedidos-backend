@@ -1,0 +1,136 @@
+{
+  "info": {
+    "_postman_id": "86df52c7-dbdd-4caf-bb0e-5292e5a13211",
+    "name": "Gestão de Pedidos API",
+    "description": "Fluxo sequencial para testar status e operações CRUD de clientes, categorias e produtos. Execute a collection inteira com o MySQL ativo e a API rodando.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.info.requestName === 'Consultar status da API') {",
+          "  const runId = Date.now().toString();",
+          "  const digits = runId.slice(-9).padStart(9, '0').split('').map(Number);",
+          "  const checkDigit = (values, length) => { let sum = 0; for (let i = 0; i < length; i++) sum += values[i] * (length + 1 - i); const result = (sum * 10) % 11; return result === 10 ? 0 : result; };",
+          "  const firstCheckDigit = checkDigit(digits, 9);",
+          "  const secondCheckDigit = checkDigit(digits.concat(firstCheckDigit), 10);",
+          "  const cpf = digits.join('') + firstCheckDigit + secondCheckDigit;",
+          "  pm.collectionVariables.set('runId', runId);",
+          "  pm.collectionVariables.set('cpfTeste', cpf);",
+          "  pm.collectionVariables.set('emailTeste', `postman.${runId}@example.com`);",
+          "  pm.collectionVariables.set('categoriaNome', `Categoria Postman ${runId}`);",
+          "  pm.collectionVariables.set('produtoNome', `Produto Postman ${runId}`);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Status",
+      "item": [
+        {
+          "name": "Consultar status da API",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/status" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Status da aplicação é ok', () => pm.expect(pm.response.json().status).to.eql('ok')); "] } }]
+        }
+      ]
+    },
+    {
+      "name": "Categorias",
+      "item": [
+        {
+          "name": "Criar categoria",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"{{categoriaNome}}\",\n  \"descricao\": \"Categoria criada pela collection do Postman\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/categorias" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 201', () => pm.response.to.have.status(201));", "const data = pm.response.json();", "pm.collectionVariables.set('categoriaId', data.id);", "pm.test('Retorna ID da categoria', () => pm.expect(data.id).to.exist); "] } }]
+        },
+        {
+          "name": "Listar categorias",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/categorias" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Retorna uma lista', () => pm.expect(pm.response.json()).to.be.an('array')); "] } }]
+        },
+        {
+          "name": "Buscar categoria criada",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/categorias/{{categoriaId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));", "pm.test('ID corresponde à categoria criada', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('categoriaId')))); "] } }]
+        },
+        {
+          "name": "Atualizar categoria",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"{{categoriaNome}} Atualizada\",\n  \"descricao\": \"Categoria atualizada pela collection do Postman\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/categorias/{{categoriaId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "item": [
+        {
+          "name": "Criar produto",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"{{produtoNome}}\",\n  \"descricao\": \"Produto criado pela collection do Postman\",\n  \"precoUnitario\": 19.90,\n  \"quantidadeEstoque\": 25,\n  \"categoriaId\": {{categoriaId}}\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/produtos" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 201', () => pm.response.to.have.status(201));", "const data = pm.response.json();", "pm.collectionVariables.set('produtoId', data.id);", "pm.test('Retorna ID do produto', () => pm.expect(data.id).to.exist); "] } }]
+        },
+        {
+          "name": "Listar produtos",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/produtos" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Retorna uma lista', () => pm.expect(pm.response.json()).to.be.an('array')); "] } }]
+        },
+        {
+          "name": "Buscar produto criado",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/produtos/{{produtoId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));", "pm.test('ID corresponde ao produto criado', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('produtoId')))); "] } }]
+        },
+        {
+          "name": "Atualizar produto",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"{{produtoNome}} Atualizado\",\n  \"descricao\": \"Produto atualizado pela collection do Postman\",\n  \"precoUnitario\": 24.90,\n  \"quantidadeEstoque\": 30,\n  \"categoriaId\": {{categoriaId}}\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/produtos/{{produtoId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Excluir produto",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/produtos/{{produtoId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 204', () => pm.response.to.have.status(204));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Excluir categoria",
+      "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/categorias/{{categoriaId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 204', () => pm.response.to.have.status(204));"] } }]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Criar cliente",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nomeCompleto\": \"Cliente Postman {{runId}}\",\n  \"cpf\": \"{{cpfTeste}}\",\n  \"email\": \"{{emailTeste}}\",\n  \"telefone\": \"11999998888\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/clientes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 201', () => pm.response.to.have.status(201));", "const data = pm.response.json();", "pm.collectionVariables.set('clienteId', data.id);", "pm.test('Retorna ID do cliente', () => pm.expect(data.id).to.exist); "] } }]
+        },
+        {
+          "name": "Listar clientes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clientes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Retorna uma lista', () => pm.expect(pm.response.json()).to.be.an('array')); "] } }]
+        },
+        {
+          "name": "Buscar cliente criado",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clientes/{{clienteId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));", "pm.test('ID corresponde ao cliente criado', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('clienteId')))); "] } }]
+        },
+        {
+          "name": "Atualizar cliente",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nomeCompleto\": \"Cliente Postman Atualizado {{runId}}\",\n  \"cpf\": \"{{cpfTeste}}\",\n  \"email\": \"{{emailTeste}}\",\n  \"telefone\": \"11988887777\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/clientes/{{clienteId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 200', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Excluir cliente",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/clientes/{{clienteId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Retorna HTTP 204', () => pm.response.to.have.status(204));"] } }]
+        }
+      ]
+    }
+  ]
+}

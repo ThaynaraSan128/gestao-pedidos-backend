@@ -1,0 +1,34 @@
+services:
+  api:
+    build: .
+    container_name: gestao-pedidos-api
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/gestao_pedidos
+      DB_USERNAME: gestao_pedidos
+      DB_PASSWORD: gestao_pedidos
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4
+    container_name: gestao-pedidos-mysql
+    environment:
+      MYSQL_DATABASE: gestao_pedidos
+      MYSQL_USER: gestao_pedidos
+      MYSQL_PASSWORD: gestao_pedidos
+      MYSQL_ROOT_PASSWORD: root_local
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:

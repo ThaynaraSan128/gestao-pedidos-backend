@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000">
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #172033; }
+      .title { font-size: 32px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #526078; }
+      .entity { fill: #fff; stroke: #315b9a; stroke-width: 2; rx: 12; }
+      .head { fill: #eaf1fc; }
+      .name { font-size: 20px; font-weight: 700; }
+      .field { font-size: 15px; }
+      .rel { stroke: #526078; stroke-width: 2.5; fill: none; }
+      .card { font-size: 14px; font-weight: 700; fill: #315b9a; }
+      .legend { font-size: 14px; fill: #526078; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#526078"/>
+    </marker>
+  </defs>
+  <rect width="1500" height="1000" fill="#f7f9fc"/>
+  <text x="750" y="52" text-anchor="middle" class="title">DER — Gestão de Pedidos</text>
+  <text x="750" y="82" text-anchor="middle" class="subtitle">Modelo relacional proposto a partir dos requisitos HU001 (ST01)</text>
+
+  <!-- Relationships behind entities -->
+  <path class="rel" d="M380 305 H560" marker-end="url(#arrow)"/>
+  <path class="rel" d="M940 305 H1120" marker-end="url(#arrow)"/>
+  <path class="rel" d="M750 398 V550" marker-end="url(#arrow)"/>
+  <path class="rel" d="M1120 665 H940" marker-end="url(#arrow)"/>
+  <text x="420" y="292" class="card">1</text><text x="525" y="292" class="card">0..N</text>
+  <text x="980" y="292" class="card">1</text><text x="1080" y="292" class="card">0..N</text>
+  <text x="765" y="430" class="card">1</text><text x="765" y="535" class="card">1..N</text>
+  <text x="1080" y="650" class="card">0..N</text><text x="980" y="650" class="card">1</text>
+
+  <!-- CLIENTE -->
+  <g transform="translate(60 180)">
+    <rect class="entity" width="320" height="250"/>
+    <path class="head" d="M72 0 H308 Q320 0 320 12 V52 H0 V12 Q0 0 12 0 Z"/>
+    <text x="160" y="34" text-anchor="middle" class="name">CLIENTE</text>
+    <text x="20" y="82" class="field">PK  id : BIGINT</text>
+    <text x="20" y="112" class="field">nome_completo : VARCHAR(150)  NOT NULL</text>
+    <text x="20" y="142" class="field">cpf : VARCHAR(11)  UNIQUE</text>
+    <text x="20" y="172" class="field">email : VARCHAR(254)  UNIQUE</text>
+    <text x="20" y="202" class="field">telefone : VARCHAR(20)  NOT NULL</text>
+  </g>
+  <!-- PEDIDO -->
+  <g transform="translate(560 180)">
+    <rect class="entity" width="380" height="300"/>
+    <path class="head" d="M72 0 H368 Q380 0 380 12 V52 H0 V12 Q0 0 12 0 Z"/>
+    <text x="190" y="34" text-anchor="middle" class="name">PEDIDO</text>
+    <text x="20" y="84" class="field">PK  id : BIGINT</text>
+    <text x="20" y="116" class="field">FK  cliente_id : BIGINT  NOT NULL</text>
+    <text x="20" y="148" class="field">data_criacao : TIMESTAMP  NOT NULL</text>
+    <text x="20" y="180" class="field">situacao : VARCHAR(10)  NOT NULL</text>
+    <text x="20" y="212" class="field">valor_total : DECIMAL(14,2)  NOT NULL</text>
+    <text x="20" y="260" class="legend">Status: CRIADO | FINALIZADO | CANCELADO</text>
+  </g>
+  <!-- CATEGORIA -->
+  <g transform="translate(1120 180)">
+    <rect class="entity" width="320" height="220"/>
+    <path class="head" d="M72 0 H308 Q320 0 320 12 V52 H0 V12 Q0 0 12 0 Z"/>
+    <text x="160" y="34" text-anchor="middle" class="name">CATEGORIA</text>
+    <text x="20" y="90" class="field">PK  id : BIGINT</text>
+    <text x="20" y="124" class="field">nome : VARCHAR(100)  UNIQUE</text>
+    <text x="20" y="158" class="field">descricao : VARCHAR(500)</text>
+  </g>
+  <!-- ITEM_PEDIDO -->
+  <g transform="translate(560 550)">
+    <rect class="entity" width="380" height="260"/>
+    <path class="head" d="M72 0 H368 Q380 0 380 12 V52 H0 V12 Q0 0 12 0 Z"/>
+    <text x="190" y="34" text-anchor="middle" class="name">ITEM_PEDIDO</text>
+    <text x="20" y="86" class="field">PK  id : BIGINT</text>
+    <text x="20" y="118" class="field">FK  pedido_id : BIGINT  NOT NULL</text>
+    <text x="20" y="150" class="field">FK  produto_id : BIGINT  NOT NULL</text>
+    <text x="20" y="182" class="field">quantidade : INTEGER  &gt; 0</text>
+    <text x="20" y="214" class="field">preco_unitario : DECIMAL(12,2)</text>
+  </g>
+  <!-- PRODUTO -->
+  <g transform="translate(1120 550)">
+    <rect class="entity" width="320" height="320"/>
+    <path class="head" d="M72 0 H308 Q320 0 320 12 V52 H0 V12 Q0 0 12 0 Z"/>
+    <text x="160" y="34" text-anchor="middle" class="name">PRODUTO</text>
+    <text x="20" y="84" class="field">PK  id : BIGINT</text>
+    <text x="20" y="116" class="field">nome : VARCHAR(150)  NOT NULL</text>
+    <text x="20" y="148" class="field">descricao : TEXT  NOT NULL</text>
+    <text x="20" y="180" class="field">preco_unitario : DECIMAL(12,2)</text>
+    <text x="20" y="212" class="field">quantidade_estoque : INTEGER</text>
+    <text x="20" y="244" class="field">FK  categoria_id : BIGINT</text>
+  </g>
+  <text x="60" y="930" class="legend">PK = chave primária  •  FK = chave estrangeira  •  UNIQUE = valor único  •  DECIMAL = valor monetário exato</text>
+</svg>

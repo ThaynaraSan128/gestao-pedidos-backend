@@ -1,0 +1,102 @@
+{
+  "info": {
+    "_postman_id": "4b6b88dc-2497-4df4-a73a-331ca0d4958d",
+    "name": "Gestão de Pedidos - API completa",
+    "description": "Collection com todas as rotas expostas pelos controllers: status, clientes, categorias, produtos e pedidos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "categoriaId", "value": "" },
+    { "key": "clienteId", "value": "" },
+    { "key": "produtoId", "value": "" },
+    { "key": "pedidoId", "value": "" },
+    { "key": "pedidoCancelarId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Status",
+      "item": [
+        { "name": "GET - Status detalhado", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/status" } },
+        { "name": "GET - Status da API", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/status" } }
+      ]
+    },
+    {
+      "name": "Categorias",
+      "item": [
+        {
+          "name": "POST - Criar categoria",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Categoria criada', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('categoriaId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Categoria {{$timestamp}}\",\n  \"descricao\": \"Categoria criada pela collection Postman\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/categorias" }
+        },
+        { "name": "GET - Listar categorias", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/categorias" } },
+        { "name": "GET - Buscar categoria por ID", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/categorias/{{categoriaId}}" } },
+        {
+          "name": "PUT - Atualizar categoria",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Categoria atualizada {{$timestamp}}\",\n  \"descricao\": \"Categoria atualizada pela collection Postman\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/categorias/{{categoriaId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "POST - Criar cliente",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Cliente criado', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('clienteId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nomeCompleto\": \"Cliente Postman {{$timestamp}}\",\n  \"cpf\": \"{{$timestamp}}\",\n  \"email\": \"cliente.{{$timestamp}}@example.com\",\n  \"telefone\": \"11999999999\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/clientes" }
+        },
+        { "name": "GET - Listar clientes", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clientes" } },
+        { "name": "GET - Buscar cliente por ID", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clientes/{{clienteId}}" } },
+        {
+          "name": "PUT - Atualizar cliente",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nomeCompleto\": \"Cliente atualizado {{$timestamp}}\",\n  \"cpf\": \"{{$timestamp}}\",\n  \"email\": \"cliente.atualizado.{{$timestamp}}@example.com\",\n  \"telefone\": \"11988887777\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/clientes/{{clienteId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "item": [
+        {
+          "name": "POST - Criar produto (usa categoriaId) ",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Produto criado', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('produtoId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Produto Postman {{$timestamp}}\",\n  \"descricao\": \"Produto para testar a API\",\n  \"precoUnitario\": 25.90,\n  \"quantidadeEstoque\": 100,\n  \"categoriaId\": {{categoriaId}}\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/produtos" }
+        },
+        { "name": "GET - Listar produtos", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/produtos" } },
+        { "name": "GET - Buscar produto por ID", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/produtos/{{produtoId}}" } },
+        {
+          "name": "PUT - Atualizar produto",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Produto atualizado {{$timestamp}}\",\n  \"descricao\": \"Produto atualizado pela collection\",\n  \"precoUnitario\": 29.90,\n  \"quantidadeEstoque\": 100,\n  \"categoriaId\": {{categoriaId}}\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/produtos/{{produtoId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "item": [
+        {
+          "name": "POST - Criar pedido para finalizar",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Pedido criado', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('pedidoId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"clienteId\": {{clienteId}},\n  \"itens\": [\n    { \"produtoId\": {{produtoId}}, \"quantidade\": 2 }\n  ]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/pedidos" }
+        },
+        { "name": "GET - Listar pedidos", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/pedidos" } },
+        { "name": "GET - Listar por cliente e situação", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/pedidos?clienteId={{clienteId}}&situacao=CRIADO" } },
+        { "name": "GET - Buscar pedido por ID", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}" } },
+        { "name": "POST - Finalizar pedido", "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/finalizar" } },
+        {
+          "name": "POST - Criar pedido para cancelar",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Pedido criado', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('pedidoCancelarId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"clienteId\": {{clienteId}},\n  \"itens\": [\n    { \"produtoId\": {{produtoId}}, \"quantidade\": 1 }\n  ]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/pedidos" }
+        },
+        { "name": "POST - Cancelar pedido (repor estoque)", "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/api/pedidos/{{pedidoCancelarId}}/cancelar" } },
+        { "name": "GET - Filtrar pedidos cancelados", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/pedidos?clienteId={{clienteId}}&situacao=CANCELADO" } }
+      ]
+    },
+    {
+      "name": "Exclusões (execute quando não houver vínculos)",
+      "item": [
+        { "name": "DELETE - Excluir produto", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/produtos/{{produtoId}}" } },
+        { "name": "DELETE - Excluir cliente", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/clientes/{{clienteId}}" } },
+        { "name": "DELETE - Excluir categoria", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/categorias/{{categoriaId}}" } }
+      ]
+    }
+  ]
+}
